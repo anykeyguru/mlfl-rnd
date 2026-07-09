@@ -1,0 +1,25 @@
+name: mlflow_udemy_trace_proxy
+
+services:
+  trace-proxy:
+    build: ./docker/trace-proxy
+    ports:
+      - "8010:8000"   # опционально: curl с хоста для отладки → http://localhost:8010
+    environment:
+      MLFLOW_TRACKING_URI: http://mlflow:5000
+      MLFLOW_GATEWAY_URL: http://mlflow:5000/gateway/mlflow/v1/chat/completions
+      MLFLOW_EXPERIMENT_ID: "7"
+      APP_VERSION_NAME: my-app-v2   # v2: реальный system-промпт + temperature вместо passthrough
+      GATEWAY_ENDPOINT_NAME: own_endp
+      MLFLOW_S3_ENDPOINT_URL: http://minio:9000
+      AWS_ACCESS_KEY_ID: minioadmin
+      AWS_SECRET_ACCESS_KEY: minioadmin
+    networks:
+      - mlflow_net
+    restart: unless-stopped
+
+networks:
+  # Общая сеть основного docker-compose.yml — чтобы достучаться до mlflow:5000 по имени.
+  mlflow_net:
+    name: mlflow_udemy_default
+    external: true

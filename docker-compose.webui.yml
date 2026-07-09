@@ -1,0 +1,25 @@
+name: mlflow_udemy_webui
+
+services:
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:0.10.2   # закреплено (main — плавающий nightly-тег)
+    ports:
+      - "3000:8080"   # UI → http://localhost:3000
+    volumes:
+      - open_webui_data:/app/backend/data
+    environment:
+      WEBUI_AUTH: "true"
+    restart: unless-stopped
+    networks:
+      - mlflow_net
+
+networks:
+  # Общая сеть основного docker-compose.yml (mlflow/postgres/minio) —
+  # позволяет open-webui обращаться к mlflow напрямую по имени сервиса,
+  # без host.docker.internal.
+  mlflow_net:
+    name: mlflow_udemy_default
+    external: true
+
+volumes:
+  open_webui_data:
